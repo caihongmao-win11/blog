@@ -1,10 +1,10 @@
 // 全站站点信息与导航配置：以后改博客名、简介、社交链接，基本只需要改这个文件。
 
 export const SITE = {
-  title: '彩虹猫的博客',
+  title: '彩虹猫-win11的博客',
   author: '彩虹猫-win11',
   // Hero 大标题里高亮显示的短称呼
-  shortName: '彩虹猫',
+  shortName: '彩虹猫-win11',
   description: '记录代码、网络与折腾日常。',
   url: 'https://www.chm666.top',
   startYear: 2026,
