@@ -3,6 +3,7 @@ title: 我的开源项目 dy-xuhuohua：一个抖音续火花助手
 description: 它解决什么问题、和直接调用消息接口的方案有什么不同、支持哪些平台，以及在哪里下载和交流。
 pubDate: 2026-12-20T21:00:00+08:00
 tags: [project, opensource, android, windows]
+cover: /covers/dy-xuhuohua.jpg
 ---
 
 `dy-xuhuohua`（续火花助手）是我在维护的一个开源小工具，目标很直接：帮你省心地维护抖音好友之间的「火花」，避免因为忘记发消息而断掉。这篇文章做个整体介绍。
