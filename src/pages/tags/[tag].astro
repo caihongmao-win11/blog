@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { tagLabel } from '../../utils/tags';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  const tagSet = new Set(posts.flatMap((p) => p.data.tags));
+
+  return [...tagSet].map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((p) => p.data.tags.includes(tag))
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`标签：${tagLabel(tag)}`}
+  description={`标签「${tagLabel(tag)}」下的 ${posts.length} 篇文章。`}
+  canonicalPath={`/tags/${tag}/`}
+>
+  <section class="page-head content-wrap">
+    <p class="eyebrow">Tag</p>
+    <h1># {tagLabel(tag)}</h1>
+    <p class="page-lede">
+      标签「{tagLabel(tag)}」下共有 {posts.length} 篇文章。
+    </p>
+  </section>
+
+  <section class="content-wrap page-body">
+    <div class="chip-row">
+      <a class="chip" href="/tags/">← 全部标签</a>
+      <a class="chip is-active" href={`/tags/${tag}/`}>
+        {tagLabel(tag)} <span>{posts.length}</span>
+      </a>
+    </div>
+
+    <div class="post-grid">
+      {posts.map((p) => (
+        <PostCard post={p} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

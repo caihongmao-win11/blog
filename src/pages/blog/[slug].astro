@@ -1,0 +1,110 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, readingTime } from '../../utils/readingTime';
+import { tagLabel } from '../../utils/tags';
+
+export async function getStaticPaths() {
+  // 升序排列，便于计算上一篇（更早）/ 下一篇（更新）
+  const posts = (await getCollection('blog'))
+    .filter((p) => !p.data.draft)
+    .sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      older: posts[i - 1] ?? null,
+      newer: posts[i + 1] ?? null,
+    },
+  }));
+}
+
+const { post, older, newer } = Astro.props;
+const { Content, headings } = await render(post);
+const minutes = readingTime(post.body);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  canonicalPath={`/blog/${post.id}/`}
+  type="article"
+>
+  <article>
+    <header class="article-head content-wrap">
+      <p class="eyebrow">Article</p>
+      <h1>{post.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span>{minutes} 分钟阅读</span>
+        {
+          post.data.updatedDate && (
+            <>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <span>更新于 {formatDate(post.data.updatedDate)}</span>
+            </>
+          )
+        }
+      </div>
+      <div class="article-tags">
+        {
+          post.data.tags.map((t) => (
+            <a class="tag" href={`/tags/${t}/`}>
+              <span class="hash" aria-hidden="true">#</span>
+              {tagLabel(t)}
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    <div class="article-layout content-wrap">
+      {
+        toc.length > 0 && (
+          <details class="toc" open>
+            <summary>本文目录</summary>
+            <ol>
+              {toc.map((h) => (
+                <li style={`padding-left:${(h.depth - 2) * 0.9}rem`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <nav class="pager" aria-label="文章导航">
+        {
+          older ? (
+            <a class="pager-item older" href={`/blog/${older.id}/`}>
+              <span class="pager-dir">← 上一篇（更早）</span>
+              <span class="pager-title">{older.data.title}</span>
+            </a>
+          ) : (
+            <span class="pager-item" aria-hidden="true"></span>
+          )
+        }
+        {
+          newer ? (
+            <a class="pager-item next" href={`/blog/${newer.id}/`}>
+              <span class="pager-dir">下一篇（更新） →</span>
+              <span class="pager-title">{newer.data.title}</span>
+            </a>
+          ) : (
+            <span class="pager-item" aria-hidden="true"></span>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

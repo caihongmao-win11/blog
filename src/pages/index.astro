@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, NOW } from '../consts';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p.id !== featured?.id).slice(0, 5);
+const tagCount = new Set(posts.flatMap((p) => p.data.tags)).size;
+---
+
+<BaseLayout canonicalPath="/">
+  <section class="hero content-wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Welcome to my blog</p>
+        <h1>
+          你好，我是 <span class="hl">{SITE.shortName}</span>。<br />
+          <em>这里是我的小站。</em>
+        </h1>
+        <p class="hero-description">
+          一个喜欢折腾代码、数码和网络的人。这里记录开源开发、网络与域名折腾，以及生活里那些值得被记住的小事。
+        </p>
+        <div class="hero-actions">
+          <a class="button-primary" href="/blog/">
+            阅读文章
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <a class="button-ghost" href="/about/">关于我</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>{String(posts.length).padStart(2, '0')}</strong>
+            <span>篇文章</span>
+          </div>
+          <div class="hero-stat">
+            <strong>{String(tagCount).padStart(2, '0')}</strong>
+            <span>个标签</span>
+          </div>
+          <div class="hero-stat">
+            <strong>{SITE.startYear}</strong>
+            <span>年开始记录</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="now-card" aria-label="当前状态">
+        <div class="now-head">
+          <span class="now-label">Now</span>
+          <span class="now-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            {NOW.status}
+          </span>
+        </div>
+        <p class="now-title">{NOW.title}</p>
+        <dl class="now-list">
+          {
+            NOW.rows.map((r) => (
+              <div>
+                <dt>{r.k}</dt>
+                <dd>{r.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="now-foot">更新于 {NOW.updated}</p>
+      </aside>
+    </div>
+
+    <a class="scroll-cue" href="#latest">
+      向下看看
+      <span class="scroll-line" aria-hidden="true"></span>
+    </a>
+  </section>
+
+  <section class="latest content-wrap" id="latest" aria-labelledby="latest-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Latest posts</p>
+        <h2 id="latest-title">近期文章</h2>
+      </div>
+      <a class="text-link" href="/blog/">
+        查看全部
+        <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+
+    <div class="post-grid">
+      {featured && <PostCard post={featured} featured />}
+      {rest.map((p) => (
+        <PostCard post={p} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

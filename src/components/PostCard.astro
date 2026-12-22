@@ -1,0 +1,94 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, readingTime } from '../utils/readingTime';
+import { tagLabel } from '../utils/tags';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  featured?: boolean;
+}
+
+const { post, featured = false } = Astro.props;
+const { data, id } = post;
+const slug = id;
+const minutes = readingTime(post.body);
+
+const iconForTag: Record<string, string> = {
+  network: 'bolt',
+  domain: 'globe',
+  dns: 'globe',
+  android: 'phone',
+  windows: 'cpu',
+  hardware: 'cpu',
+  blog: 'pen',
+  astro: 'code',
+  tutorial: 'book',
+  project: 'code',
+  opensource: 'github',
+  essay: 'user',
+  ui: 'spark',
+  dev: 'code',
+  esa: 'globe',
+};
+const coverIcon = iconForTag[data.tags?.[0]] ?? 'pen';
+
+let hash = 0;
+for (const ch of slug) hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+const tone = (hash % 6) + 1;
+---
+
+<article class:list={['post-card', { 'is-featured': featured }]}>
+  <a
+    class="card-cover"
+    href={`/blog/${slug}/`}
+    {...(!featured ? { tabindex: '-1', 'aria-hidden': 'true' } : {})}
+  >
+    {
+      data.cover ? (
+        <img
+          src={data.cover}
+          alt={data.title}
+          loading={featured ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : (
+        <span class:list={['cover-fallback', `tone-${tone}`]}>
+          <span class="cover-icon">
+            <Icon name={coverIcon} size={52} strokeWidth={1.4} />
+          </span>
+          <span class="cover-mark">CHM · BLOG</span>
+        </span>
+      )
+    }
+  </a>
+
+  <div class="card-body">
+    <div class="card-meta">
+      <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+      <span class="meta-dot" aria-hidden="true"></span>
+      <span>{minutes} 分钟阅读</span>
+    </div>
+
+    <h3 class="card-title">
+      <a href={`/blog/${slug}/`}>{data.title}</a>
+    </h3>
+    <p class="card-description">{data.description}</p>
+
+    <div class="card-foot">
+      <div class="card-tags">
+        {
+          data.tags.slice(0, 3).map((t) => (
+            <a class="tag" href={`/tags/${t}/`}>
+              <span class="hash" aria-hidden="true">#</span>
+              {tagLabel(t)}
+            </a>
+          ))
+        }
+      </div>
+      <span class="card-arrow" aria-hidden="true">
+        <Icon name="arrow" size={15} />
+      </span>
+    </div>
+  </div>
+</article>

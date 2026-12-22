@@ -1,0 +1,55 @@
+---
+import { SITE } from '../consts';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+
+const footerLinks = [
+  { label: '归档', href: '/archive/' },
+  { label: '友链', href: '/friends/' },
+  { label: 'GitHub', href: 'https://github.com/caihongmao-win11', external: true },
+  {
+    label: 'QQ',
+    href: 'https://wpa.qq.com/msgrd?v=3&uin=40074650&site=qq&menu=yes',
+    external: true,
+  },
+  { label: 'RSS', href: '/rss.xml' },
+  { label: '关于', href: '/about/' },
+];
+---
+
+<footer class="site-footer">
+  <div class="content-wrap footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/">{SITE.title}<span class="dot">.</span></a>
+        <p>{SITE.description}保持好奇，持续记录。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        {
+          footerLinks.map((l) => (
+            <a
+              href={l.href}
+              {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {SITE.author}. 保留所有权利。</p>
+      <p class="footer-legal">
+        <a href="https://www.aliyun.com/product/esa" target="_blank" rel="noreferrer">
+          <span class="esa-dot" aria-hidden="true"></span>由阿里云 ESA 提供加速
+        </a>
+        <span class="separator" aria-hidden="true">·</span>
+        <a href="#top" class="back-top" aria-label="回到顶部">
+          <Icon name="arrow-up" size={13} />
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

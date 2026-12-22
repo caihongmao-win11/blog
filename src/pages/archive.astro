@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../utils/readingTime';
+import { tagLabel } from '../utils/tags';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const byYear = posts.reduce<Record<number, typeof posts>>((acc, p) => {
+  const y = p.data.pubDate.getFullYear();
+  (acc[y] ??= []).push(p);
+  return acc;
+}, {});
+const years = Object.keys(byYear)
+  .map(Number)
+  .sort((a, b) => b - a);
+---
+
+<BaseLayout
+  title="归档"
+  description="按时间归档的全部文章。"
+  canonicalPath="/archive/"
+>
+  <section class="page-head content-wrap">
+    <p class="eyebrow">Archive</p>
+    <h1>归档</h1>
+    <p class="page-lede">按年份整理的全部文章，方便按时间回溯。</p>
+  </section>
+
+  <section class="content-wrap page-body">
+    {
+      years.map((y) => (
+        <div class="archive-year">
+          <h2>{y}</h2>
+          <ul class="archive-list">
+            {byYear[y].map((p) => (
+              <li>
+                <time datetime={p.data.pubDate.toISOString()}>
+                  {formatDate(p.data.pubDate)}
+                </time>
+                <a class="archive-title" href={`/blog/${p.id}/`}>
+                  {p.data.title}
+                </a>
+                <span class="archive-tags">
+                  {p.data.tags.slice(0, 2).map((t) => (
+                    <a class="tag" href={`/tags/${t}/`}>
+                      <span class="hash" aria-hidden="true">#</span>
+                      {tagLabel(t)}
+                    </a>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+</BaseLayout>

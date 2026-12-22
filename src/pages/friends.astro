@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { FRIENDS } from '../consts';
+---
+
+<BaseLayout
+  title="友链"
+  description="友情链接与我的其他站点。"
+  canonicalPath="/friends/"
+>
+  <section class="page-head content-wrap">
+    <p class="eyebrow">Friends</p>
+    <h1>友链</h1>
+    <p class="page-lede">这里放着我自己的项目站点，以及朋友们的博客。</p>
+  </section>
+
+  <section class="content-wrap page-body">
+    <div class="friend-grid">
+      {
+        FRIENDS.map((f) => (
+          <a class="friend-card" href={f.href} target="_blank" rel="noreferrer">
+            <strong>{f.name}</strong>
+            <p>{f.desc}</p>
+            <span class="friend-arrow">
+              <Icon name="arrow" size={16} />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="prose" style="margin-top: 2.8rem;">
+      <h2>交换友链</h2>
+      <p>
+        如果你也有自己的博客或个人站点，欢迎和我交换友链。请先在你的站点添加本站：
+      </p>
+      <ul>
+        <li>站点名称：彩虹猫的博客</li>
+        <li>站点地址：https://www.chm666.top/</li>
+        <li>一句话描述：记录代码、网络与折腾日常。</li>
+      </ul>
+      <p>
+        添加后可以到我的
+        <a href="https://github.com/caihongmao-win11" target="_blank" rel="noreferrer">
+          GitHub 主页
+        </a>
+        留言或提 Issue 联系我，我会尽快把你的站点加到上面。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

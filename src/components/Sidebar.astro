@@ -1,0 +1,183 @@
+---
+import { NAV, SOCIAL, SITE } from '../consts';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+const year = new Date().getFullYear();
+
+function isActive(href: string): boolean {
+  if (href === '/') return path === '/' || path === '';
+  const base = href.replace(/\/$/, '');
+  return path === base || path === `${base}/` || path.startsWith(`${base}/`);
+}
+---
+
+<header class="mobile-bar">
+  <button
+    class="menu-button"
+    type="button"
+    aria-label="打开导航"
+    aria-controls="site-sidebar"
+    aria-expanded="false"
+    data-menu-toggle
+  >
+    <Icon name="menu" size={21} />
+  </button>
+  <a class="mobile-brand" href="/" aria-label={`${SITE.title} 首页`}>{SITE.title}</a>
+  <a
+    class="mobile-github"
+    href="https://github.com/caihongmao-win11"
+    target="_blank"
+    rel="noreferrer"
+    aria-label="GitHub"
+  >
+    <Icon name="github" size={18} />
+  </a>
+</header>
+
+<button class="sidebar-toggle" type="button" aria-label="切换导航" aria-expanded="true" data-nav-toggle>
+  <span class="sidebar-toggle-icon"><Icon name="menu" size={18} /></span>
+  <span data-nav-label>收起</span>
+</button>
+
+<div class="sidebar-backdrop" data-menu-close aria-hidden="true"></div>
+
+<aside class="sidebar" id="site-sidebar" aria-label="站点侧边栏">
+  <button class="sidebar-close" type="button" aria-label="关闭导航" data-menu-close>
+    <Icon name="close" size={18} />
+  </button>
+
+  <a class="profile" href="/" aria-label={`${SITE.title} 首页`}>
+    <span class="avatar-wrap">
+      <img class="avatar" src="/avatar.jpg" alt={`${SITE.author} 的头像`} width="360" height="360" />
+      <span class="avatar-dot" aria-hidden="true"></span>
+    </span>
+    <span class="profile-text">
+      <strong>{SITE.shortName}</strong>
+      <span>{SITE.title}</span>
+    </span>
+  </a>
+
+  <p class="sidebar-bio">{SITE.description}</p>
+
+  <div class="sidebar-socials">
+    {
+      SOCIAL.map((s) => (
+        <a
+          class="social-link"
+          href={s.href}
+          aria-label={s.label}
+          {...(s.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+        >
+          <Icon name={s.icon} size={16} />
+          <span>{s.label}</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <nav class="side-nav" aria-label="主导航">
+    <p class="nav-label">Menu</p>
+    {
+      NAV.map((n) => {
+        const active = isActive(n.href);
+        return (
+          <a
+            href={n.href}
+            class:list={['nav-item', { active }]}
+            aria-current={active ? 'page' : undefined}
+            {...(n.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+          >
+            <span class="nav-icon"><Icon name={n.icon} size={18} /></span>
+            <span>{n.label}</span>
+            <span class="nav-dot" aria-hidden="true"></span>
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  <div class="sidebar-foot">
+    <p>保持好奇，持续记录。</p>
+    <p class="sidebar-meta">© {year} {SITE.shortName} · Astro</p>
+  </div>
+</aside>
+
+<script>
+  const sidebar = document.getElementById('site-sidebar');
+  const backdrop = document.querySelector<HTMLElement>('.sidebar-backdrop');
+  const navToggles = document.querySelectorAll<HTMLElement>('[data-nav-toggle]');
+  const menuToggles = document.querySelectorAll<HTMLElement>('[data-menu-toggle]');
+  const closeButtons = document.querySelectorAll<HTMLElement>('[data-menu-close]');
+  const navLabel = document.querySelector<HTMLElement>('[data-nav-label]');
+  const mqDrawer = window.matchMedia('(max-width: 1279px)');
+
+  let drawerOpen = false;
+  let collapsed = false;
+  try {
+    collapsed = localStorage.getItem('chm-nav') === 'closed';
+  } catch {
+    /* 隐私模式下忽略 */
+  }
+
+  function applyDesktop(): void {
+    if (mqDrawer.matches) return;
+    document.body.classList.toggle('nav-collapsed', collapsed);
+    if (navLabel) navLabel.textContent = collapsed ? '展开' : '收起';
+    navToggles.forEach((b) => b.setAttribute('aria-expanded', String(!collapsed)));
+  }
+
+  function openDrawer(): void {
+    drawerOpen = true;
+    document.body.classList.add('drawer-open');
+    sidebar?.classList.add('is-open');
+    backdrop?.classList.add('is-open');
+    menuToggles.forEach((b) => b.setAttribute('aria-expanded', 'true'));
+  }
+
+  function closeDrawer(): void {
+    drawerOpen = false;
+    document.body.classList.remove('drawer-open');
+    sidebar?.classList.remove('is-open');
+    backdrop?.classList.remove('is-open');
+    menuToggles.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  navToggles.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (mqDrawer.matches) {
+        if (drawerOpen) closeDrawer();
+        else openDrawer();
+      } else {
+        collapsed = !collapsed;
+        try {
+          localStorage.setItem('chm-nav', collapsed ? 'closed' : 'open');
+        } catch {
+          /* ignore */
+        }
+        applyDesktop();
+      }
+    }),
+  );
+
+  menuToggles.forEach((btn) => btn.addEventListener('click', openDrawer));
+  closeButtons.forEach((btn) => btn.addEventListener('click', closeDrawer));
+  backdrop?.addEventListener('click', closeDrawer);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  sidebar?.querySelectorAll('a').forEach((a) =>
+    a.addEventListener('click', () => {
+      if (mqDrawer.matches) closeDrawer();
+    }),
+  );
+
+  mqDrawer.addEventListener?.('change', () => {
+    closeDrawer();
+    applyDesktop();
+  });
+
+  applyDesktop();
+</script>

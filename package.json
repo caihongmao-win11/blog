@@ -1,0 +1,19 @@
+{
+  "name": "chm-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "彩虹猫的个人博客 · Astro 静态站，部署于阿里云 ESA Pages",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
+  }
+}
