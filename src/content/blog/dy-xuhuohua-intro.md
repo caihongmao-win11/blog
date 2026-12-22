@@ -1,7 +1,7 @@
 ---
 title: 我的开源项目 dy-xuhuohua：一个抖音续火花助手
 description: 它解决什么问题、和直接调用消息接口的方案有什么不同、支持哪些平台，以及在哪里下载和交流。
-pubDate: 2026-12-20T21:00:00+08:00
+pubDate: 2026-12-22T12:50:00+08:00
 tags: [project, opensource, android, windows]
 cover: /covers/dy-xuhuohua.jpg
 ---
