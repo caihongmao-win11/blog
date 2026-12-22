@@ -1,7 +1,7 @@
 ---
 title: 世界，您好！
 description: 新博客的初始文章，留作纪念。
-pubDate: 2026-12-22T12:45:00+08:00
+pubDate: 2026-12-18T08:00:00+08:00
 tags: [essay]
 cover: /covers/world-hello.jpg
 ---
